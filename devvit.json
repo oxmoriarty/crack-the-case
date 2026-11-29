@@ -13,9 +13,7 @@
       }
     }
   },
-  "media": {
-    "dir": "public"
-  },
+  
   "server": {
     "dir": "dist/server",
     "entry": "index.cjs"
