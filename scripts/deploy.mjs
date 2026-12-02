@@ -1,6 +1,6 @@
 import { Bundler } from '../node_modules/@devvit/cli/dist/util/Bundler.js';
 import { Project } from '../node_modules/@devvit/cli/dist/util/project.js';
-import { AssetUploader, queryAssets } from '../node_modules/@devvit/cli/dist/util/AssetUploader.js';
+import { AssetUploader } from '../node_modules/@devvit/cli/dist/util/AssetUploader.js';
 import esbuild from '../node_modules/@devvit/build-pack/node_modules/esbuild/lib/main.js';
 import {
   createAppClient,
@@ -76,23 +76,6 @@ async function main() {
 
   console.log('Assets synced:');
   console.log('  Media Assets:', syncAssetsResult.assetMap || {});
-  console.log('  Raw WebView Assets:', syncAssetsResult.webViewAssetMap || {});
-
-  // Devvit CLI has a known bug where existing webview assets get returned as Media Service UUIDs
-  // instead of S3 URLs. Normalize any non-URL entries to their exact S3 asset paths:
-  const clientAssets = await queryAssets('dist/client', [], 'Client', '0.15.4', false);
-  const assetByPath = new Map(clientAssets.map((a) => [a.filePath, a]));
-  for (const [filePath, val] of Object.entries(syncAssetsResult.webViewAssetMap || {})) {
-    if (!val.startsWith('http')) {
-      const a = assetByPath.get(filePath);
-      if (a) {
-        const s3Url = `https://reddit-service-devvit-webview-assets.s3.us-east-1.amazonaws.com/${appId}/${a.hash}`;
-        syncAssetsResult.webViewAssetMap[filePath] = s3Url;
-        console.log(`  Normalized ${filePath} from UUID to S3 URL: ${s3Url}`);
-      }
-    }
-  }
-
   console.log('  Final WebView Assets:', syncAssetsResult.webViewAssetMap || {});
 
   if (!syncAssetsResult.webViewAssetMap?.['splash.html']) {
