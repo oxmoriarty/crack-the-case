@@ -8,14 +8,21 @@ const devvitAssetBustPlugin = (): Plugin => {
   return {
     name: 'devvit-asset-bust',
     transformIndexHtml(html) {
-      return `${html}\n<!-- build:${stamp} -->`;
+      return html.replace('</head>', `  <meta name="build-stamp" content="${stamp}" />\n  </head>`);
     },
     generateBundle(_options, bundle) {
       for (const chunk of Object.values(bundle)) {
         if (chunk.type === 'chunk') {
           chunk.code = `${chunk.code}\n/* build:${stamp} */`;
-        } else if (chunk.type === 'asset' && chunk.fileName.endsWith('.css') && typeof chunk.source === 'string') {
-          chunk.source = `${chunk.source}\n/* build:${stamp} */`;
+        } else if (chunk.type === 'asset' && typeof chunk.source === 'string') {
+          if (chunk.fileName.endsWith('.css')) {
+            chunk.source = `${chunk.source}\n/* build:${stamp} */`;
+          } else if (chunk.fileName.endsWith('.html')) {
+            chunk.source = chunk.source.replace(
+              '</head>',
+              `  <meta name="build-stamp" content="${stamp}" />\n  </head>`
+            );
+          }
         }
       }
     },
