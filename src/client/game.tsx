@@ -169,7 +169,10 @@ export const App = () => {
             ? {
                 ...prev,
                 caseStatus: 'solved',
-                profile: res.updatedProfile,
+                profile: {
+                  ...res.updatedProfile,
+                  avatarUrl: res.updatedProfile.avatarUrl ?? prev.profile.avatarUrl ?? null,
+                },
                 cachedSolveResult: res.result,
               }
             : null

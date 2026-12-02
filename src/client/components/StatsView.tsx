@@ -1,6 +1,7 @@
 import type { PlayerProfile } from '../../shared/types';
 import { ACHIEVEMENTS, getNextRank } from '../../shared/config';
 import { GameIcon } from './ui/GameIcon';
+import { PlayerAvatar } from './ui/PlayerAvatar';
 
 interface StatsViewProps {
   profile: PlayerProfile;
@@ -41,9 +42,13 @@ export const StatsView = ({ profile, onBack }: StatsViewProps) => {
       <div className="card-notebook relative mb-5 flex flex-col items-center p-5 pt-6 text-center shadow-[0_5px_0_#262320]">
         <div className="scotch-tape" />
 
-        <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-2xl border-[2.5px] border-[#262320] bg-[#27A468] shadow-[0_3px_0_#262320]">
-          <GameIcon name="fedora" size="lg" />
-        </div>
+        <PlayerAvatar
+          avatarUrl={profile.avatarUrl}
+          username={profile.username}
+          size="lg"
+          bgClassName="bg-[#27A468]"
+          className="mb-2 shadow-[0_3px_0_#262320]"
+        />
         <h3 className="font-cartoon text-xl text-[#262320] tracking-wide">
           {profile.username}
         </h3>

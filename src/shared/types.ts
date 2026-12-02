@@ -15,6 +15,7 @@ export type Screen =
 
 export interface PlayerProfile {
   username: string;
+  avatarUrl?: string | null | undefined;
   rank: RankTitle;
   xp: number;
   currentStreak: number;

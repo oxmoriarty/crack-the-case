@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { PlayerProfile } from '../../shared/types';
 import { GameIcon } from './ui/GameIcon';
+import { PlayerAvatar } from './ui/PlayerAvatar';
 
 interface LeaderboardViewProps {
   profile: PlayerProfile;
@@ -62,9 +63,13 @@ export const LeaderboardView = ({
       {/* Current Player Rank Card */}
       <div className="card-notebook mb-5 flex items-center justify-between p-4 shadow-[0_5px_0_#262320]">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border-[2px] border-[#262320] bg-[#F5B229] shadow-[0_2px_0_#262320]">
-            <GameIcon name="star" size="xs" />
-          </div>
+          <PlayerAvatar
+            avatarUrl={profile.avatarUrl}
+            username={profile.username}
+            size="sm"
+            bgClassName="bg-[#F5B229]"
+            className="shadow-[0_2px_0_#262320]"
+          />
           <div>
             <span className="badge-cartoon-yellow text-[10px]">
               YOUR RANKING

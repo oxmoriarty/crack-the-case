@@ -37,6 +37,15 @@ const getUsername = async (): Promise<string | null> => {
   }
 };
 
+const getPlayerAvatarUrl = async (username: string): Promise<string | null> => {
+  try {
+    const url = await reddit.getSnoovatarUrl(username);
+    return url ?? null;
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Compute seconds until next 00:00:00 UTC
  */
@@ -80,11 +89,17 @@ export const appRouter = t.router({
       }
 
       // Authenticated player
-      const [profile, existingSolve, sessionRaw] = await Promise.all([
+      const [profile, avatarUrl, existingSolve, sessionRaw] = await Promise.all([
         getPlayerProfile(username),
+        getPlayerAvatarUrl(username),
         getCaseSolveResult(username, activeCase.caseNumber),
         redis.get(`player:${username}:session:${activeCase.caseNumber}`),
       ]);
+
+      const profileWithAvatar = {
+        ...profile,
+        avatarUrl: avatarUrl ?? profile.avatarUrl ?? null,
+      };
 
       let caseStatus: CaseSessionStatus = 'unstarted';
       if (existingSolve) {
@@ -98,7 +113,7 @@ export const appRouter = t.router({
         isAuthenticated: true,
         activeCase,
         caseStatus,
-        profile,
+        profile: profileWithAvatar,
         cachedSolveResult: existingSolve ?? undefined,
         timeUntilResetSec: getTimeUntilResetSec(),
       };
@@ -150,7 +165,14 @@ export const appRouter = t.router({
     get: publicProcedure.query(async () => {
       const username = await getUsername();
       if (!username) return null;
-      return await getPlayerProfile(username);
+      const [profile, avatarUrl] = await Promise.all([
+        getPlayerProfile(username),
+        getPlayerAvatarUrl(username),
+      ]);
+      return {
+        ...profile,
+        avatarUrl: avatarUrl ?? profile.avatarUrl ?? null,
+      };
     }),
   }),
 });

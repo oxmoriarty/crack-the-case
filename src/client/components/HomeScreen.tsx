@@ -1,5 +1,6 @@
 import type { CaseData, CaseSessionStatus, PlayerProfile, Screen } from '../../shared/types';
 import { GameIcon } from './ui/GameIcon';
+import { PlayerAvatar } from './ui/PlayerAvatar';
 
 interface HomeScreenProps {
   activeCase: CaseData;
@@ -73,9 +74,12 @@ export const HomeScreen = ({
       {/* Player Career Dossier Card (Notebook style) */}
       <div className="card-notebook my-4 flex items-center justify-between p-3.5 px-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border-[2px] border-[#262320] bg-[#F6EFE0] shadow-[inset_0_2px_4px_rgba(38,35,32,0.1)]">
-            <GameIcon name="fedora" size="md" />
-          </div>
+          <PlayerAvatar
+            avatarUrl={profile.avatarUrl}
+            username={profile.username}
+            size="md"
+            className="shadow-[inset_0_2px_4px_rgba(38,35,32,0.1)]"
+          />
           <div>
             <span className="font-cartoon text-[11px] uppercase tracking-wider text-[#27A468]">
               {profile.rank}
