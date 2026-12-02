@@ -4,6 +4,7 @@ import { Context } from './context';
 import { reddit, redis } from '@devvit/web/server';
 import { z } from 'zod';
 import { getCaseByNumber } from '../shared/cases/cases';
+import { resolveCaseNumberForRequest } from './core/post';
 import {
   getPlayerProfile,
   getCaseSolveResult,
@@ -52,17 +53,7 @@ export const appRouter = t.router({
     get: publicProcedure.query(async (): Promise<InitResponse> => {
       const username = await getUsername();
 
-      // Check current published case from subreddit meta, defaulting to Case #1
-      let activeCaseNumber = 1;
-      try {
-        const metaVal = await redis.get('subreddit:meta:activeCaseNumber');
-        if (metaVal) {
-          activeCaseNumber = parseInt(metaVal, 10) || 1;
-        }
-      } catch {
-        activeCaseNumber = 1;
-      }
-
+      const activeCaseNumber = await resolveCaseNumberForRequest();
       const activeCase = getCaseByNumber(activeCaseNumber) ?? getCaseByNumber(1)!;
 
       if (!username) {

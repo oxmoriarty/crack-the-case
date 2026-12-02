@@ -1,16 +1,25 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
-import { createPost } from '../core/post';
+import { publishNextDailyCase } from '../core/post';
+import { context } from '@devvit/web/server';
 
 export const menu = new Hono();
 
 menu.post('/post-create', async (c) => {
   try {
-    const post = await createPost();
+    const result = await publishNextDailyCase({ force: true });
+    if (result.skipped) {
+      return c.json<UiResponse>(
+        {
+          showToast: 'No new case was published',
+        },
+        200
+      );
+    }
 
     return c.json<UiResponse>(
       {
-        navigateTo: `https://reddit.com/comments/${post.id}`,
+        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${result.post.id}`,
       },
       200
     );
