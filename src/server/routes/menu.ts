@@ -15,11 +15,11 @@ menu.post('/post-create', async (c) => {
         },
         200
       );
-    }
+    };
 
     return c.json<UiResponse>(
       {
-        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${post.id}`,
+        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${result.post.id}`,
       },
       200
     );
