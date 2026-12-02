@@ -19,7 +19,7 @@ menu.post('/post-create', async (c) => {
 
     return c.json<UiResponse>(
       {
-        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${result.post.id}`,
+        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${post.id}`,
       },
       200
     );
