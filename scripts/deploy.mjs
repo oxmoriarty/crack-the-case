@@ -32,7 +32,10 @@ async function main() {
   const project = await Project.new('.', 'devvit.json');
   const fakeCmd = {
     project,
-    error: (msg) => console.error('CMD ERROR:', msg),
+    error: (msg) => {
+      console.error('CMD ERROR:', msg);
+      throw new Error(msg);
+    },
     warn: (msg) => console.warn('CMD WARN:', msg),
   };
 
@@ -136,7 +139,7 @@ async function main() {
 
   console.log('5. Waiting for remote build to complete on Reddit...');
   let currentStatus = 0; // 0 = BUILDING, 1 = READY, 2 = FAILED
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 60; i++) {
     const vCheck = await appVersionClient.Get({ id: createdVersion.id });
     currentStatus = vCheck.appVersion?.buildStatus ?? 0;
     if (currentStatus === 1) {
